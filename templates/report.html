@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Assessment #{{ assessment.id }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+<h1>Assessment #{{ assessment.id }} <small>{{ business.name }}</small></h1>
+<div class="card">
+  <p><strong>Overall: {{ assessment.overall }}/100 (grade {{ grade }})</strong></p>
+  <p class="sub">Recorded: {{ assessment.created_at }}</p>
+  <table>
+    <tr><th>Framework</th><th>Score</th><th>Done</th><th>In progress</th><th>Not started</th><th>N/A</th></tr>
+    {% for fw_id, s in assessment.scores.frameworks.items() %}
+    <tr>
+      <td>{{ fw_id }}</td><td>{{ s.score }}/100</td><td>{{ s.done }}</td>
+      <td>{{ s.in_progress }}</td><td>{{ s.not_started }}</td><td>{{ s.not_applicable }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p><a class="btn" href="{{ url_for('report', assessment_id=assessment.id) }}">Download Markdown report</a>
+     <a class="btn" href="{{ url_for('business', business_id=business.id) }}">Back to dashboard</a></p>
+</div>
+<footer class="signature">
+  <img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature">
+  <p>BY: KADIM Mohamed</p>
+</footer>
+</main>
+</body>
+</html>

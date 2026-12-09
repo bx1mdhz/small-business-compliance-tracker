@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ framework.name }} — {{ business.name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+<h1>{{ framework.name }} <small>{{ business.name }}</small></h1>
+<p class="sub">{{ framework.description }}</p>
+<p class="sub">Source: {{ framework.source }}</p>
+<p><strong>Framework score: {{ fw_score.score }}/100</strong> — done {{ fw_score.done }}/{{ fw_score.total }}</p>
+<div class="bar-wrap"><div class="bar" style="width: {{ fw_score.score }}%"></div></div>
+<p><a class="btn" href="{{ url_for('business', business_id=business.id) }}">← Back to dashboard</a></p>
+
+{% for c in controls %}
+{% set d = details.get(c.id, {}) %}
+<div class="card">
+  <h2>{{ c.id }} — {{ c.title }} <small>{{ c.category }} · weight {{ c.weight }}</small></h2>
+  <p>{{ c.description }}</p>
+  <p class="sub"><strong>How:</strong> {{ c.guidance }}</p>
+  <form action="{{ url_for('update_control') }}" method="post">
+    <input type="hidden" name="business_id" value="{{ business.id }}">
+    <input type="hidden" name="control_id" value="{{ c.id }}">
+    <input type="hidden" name="framework_id" value="{{ framework.id }}">
+    <div class="row">
+      <select name="status">
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if d.get('status', 'not_started') == s %}selected{% endif %}>{{ status_labels[s] }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" name="owner" placeholder="Owner" value="{{ d.get('owner', '') }}" style="width:20%">
+      <input type="text" name="due_date" placeholder="Due date YYYY-MM-DD" value="{{ d.get('due_date', '') }}" style="width:25%">
+    </div>
+    <input type="text" name="evidence" placeholder="Evidence — what proves this is done? (e.g. screenshot, file name, date)" value="{{ d.get('evidence', '') }}">
+    <button type="submit">Save</button>
+    {% if d.get('updated_at') %}<span class="sub">Updated: {{ d.updated_at }}</span>{% endif %}
+  </form>
+</div>
+{% endfor %}
+
+<footer class="signature">
+  <img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature">
+  <p>BY: KADIM Mohamed</p>
+</footer>
+</main>
+</body>
+</html>

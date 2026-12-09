@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Small Business Compliance Tracker</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+<h1>Small Business Compliance Tracker <small>v1 — BIG</small></h1>
+
+<div class="warning">
+⚠️ <strong>Note:</strong> this is a <strong>self-assessment checklist</strong>,
+not a legal audit. For Morocco Law 09-08 questions, consult the CNDP
+(cndp.ma) or a lawyer. Defensive use only — it contains no exploit code.
+</div>
+
+{% if message %}<div class="message">{{ message }}</div>{% endif %}
+
+<div class="card">
+  <h2>Businesses</h2>
+  <form action="{{ url_for('create_business') }}" method="post" style="display:inline">
+    <input type="text" name="name" placeholder="Business name" style="width:30%">
+    <input type="text" name="sector" placeholder="Sector" style="width:20%">
+    <input type="text" name="city" placeholder="City" style="width:20%">
+    <button type="submit">Add business</button>
+  </form>
+  <form action="{{ url_for('seed') }}" method="post" style="display:inline">
+    <button type="submit">Load demo business</button>
+  </form>
+  {% if businesses %}
+  <p class="sub">{% for b in businesses %}<a href="{{ url_for('business', business_id=b.id) }}">{{ b.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% endif %}
+</div>
+
+{% if business %}
+<div class="card">
+  <h2>{{ business.name }} <small>{{ business.sector or '' }} {{ business.city or '' }}</small></h2>
+  <p><strong>Overall compliance: {{ scores.overall }}/100 (grade {{ grade }})</strong></p>
+  <div class="bar-wrap"><div class="bar" style="width: {{ scores.overall }}%"></div></div>
+  {% for fw in frameworks %}
+  {% set s = scores.frameworks[fw.id] %}
+  <p><a href="{{ url_for('framework_page', business_id=business.id, fw_id=fw.id) }}">{{ fw.name }}</a>:
+     <strong>{{ s.score }}/100</strong> — done {{ s.done }}/{{ s.total }}
+     (in progress {{ s.in_progress }}, not started {{ s.not_started }}, N/A {{ s.not_applicable }})</p>
+  <div class="bar-wrap"><div class="bar" style="width: {{ s.score }}%"></div></div>
+  {% endfor %}
+  <form action="{{ url_for('assess', business_id=business.id) }}" method="post">
+    <button type="submit">Save assessment snapshot</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Do this next</h2>
+  {% if actions %}
+  <ol>
+    {% for a in actions %}
+    <li><strong>{{ a.title }}</strong> ({{ a.control_id }}) — {{ a.guidance }}</li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="sub">All controls are done or not applicable. 🎉</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Open tasks ({{ tasks|length }})</h2>
+  <form action="{{ url_for('add_task') }}" method="post">
+    <input type="hidden" name="business_id" value="{{ business.id }}">
+    <input type="text" name="title" placeholder="New task, e.g. Set up weekly backups">
+    <input type="text" name="control_id" placeholder="Control (optional, e.g. ce-07)" style="width:30%">
+    <select name="priority"><option value="high">high</option><option value="medium" selected>medium</option><option value="low">low</option></select>
+    <input type="text" name="due_date" placeholder="Due date (YYYY-MM-DD)" style="width:30%">
+    <button type="submit">Add task</button>
+  </form>
+  {% if tasks %}
+  <table>
+    <tr><th>Task</th><th>Control</th><th>Priority</th><th>Due</th><th></th></tr>
+    {% for t in tasks %}
+    <tr>
+      <td>{{ t.title }}</td><td>{{ t.control_id or '—' }}</td><td>{{ t.priority }}</td><td>{{ t.due_date or '—' }}</td>
+      <td><form action="{{ url_for('done_task', task_id=t.id) }}" method="post"><input type="hidden" name="business_id" value="{{ business.id }}"><button type="submit">Done</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Assessment history ({{ assessments|length }})</h2>
+  {% if assessments %}
+  <table>
+    <tr><th>#</th><th>Overall</th><th>When</th><th></th></tr>
+    {% for a in assessments %}
+    <tr>
+      <td>{{ a.id }}</td><td>{{ a.overall }}/100</td><td>{{ a.created_at }}</td>
+      <td><a href="{{ url_for('assessment', assessment_id=a.id) }}">View</a> ·
+          <a href="{{ url_for('report', assessment_id=a.id) }}">Markdown report</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="sub">No snapshots yet — click "Save assessment snapshot" to record progress over time.</p>
+  {% endif %}
+</div>
+{% else %}
+<div class="card">
+  <p>Add a business above, or load the demo business (Atlas IT Services, Agadir) to try it out.</p>
+</div>
+{% endif %}
+
+<footer class="signature">
+  <img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature">
+  <p>BY: KADIM Mohamed</p>
+</footer>
+</main>
+</body>
+</html>
